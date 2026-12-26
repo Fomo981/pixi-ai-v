@@ -1,0 +1,2332 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- SEO metadata -->
+    <title>PIXI INTELLIGENCE | AI Assistant by Lr Arcanon</title>
+
+    <meta name="description" content="Meet PIXI INTELLIGENCE, an AI assistant created by Lr Arcanon. Get help with learning, coding, creative projects and everyday questions through text or voice chat.">
+
+    <meta name="robots" content="index, follow">
+
+    <link rel="canonical" href="https://pixi-chat.netlify.app/">
+
+    <meta name="google-site-verification" content="l2stPSN2W87rLPgh-pE4KUpNo5vNPoS3lu1uLyBoa9c" />
+    <!-- Open Graph metadata -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="PIXI INTELLIGENCE">
+    <meta property="og:title" content="PIXI INTELLIGENCE | AI Assistant">
+    <meta property="og:description" content="An AI assistant created by Lr Arcanon. Explore ideas, learn, code and chat with Pixi.">
+    <meta property="og:url" content="https://pixi-chat.netlify.app/">
+
+    <!-- Twitter/X metadata -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="PIXI INTELLIGENCE | AI Assistant">
+    <meta name="twitter:description" content="An AI assistant created by Lr Arcanon. Explore ideas, learn, code and chat with Pixi.">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Unicase:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel&family=MedievalSharp&family=Uncial+Antiqua&family=Almendra&family=IM+Fell+English&family=Pirata+One&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+    <!-- PWA -->
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#eaf6ff">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+
+    <script src="theme.js"></script>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+
+    <style>
+
+/* =====================================================
+   1. ROOT SETTINGS
+===================================================== */
+
+:root {
+    --bg-color: #05070d;
+    --secondary-bg: #0084ff;
+    --main-text: #F8FAFC;
+    --secondary-text: #94A3B8;
+    --success: #22C55E;
+    --error: #EF4444;
+    --input-bg: #333;
+    --blue: #0084ff;
+
+    --glass: rgba(255, 255, 255, 0.06);
+    --glass-strong: rgba(255, 255, 255, 0.10);
+    --glass-border: rgba(255, 255, 255, 0.14);
+    --glass-highlight: rgba(255, 255, 255, 0.22);
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+
+/* =====================================================
+   2. ACCESSIBILITY
+===================================================== */
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+
+/* =====================================================
+   3. PAGE SETTINGS
+===================================================== */
+
+html,
+body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    font-family: var(--font);
+}
+
+body {
+    background: var(--bg-color);
+    position: relative;
+}
+
+header,
+.auto-type-box,
+.footer {
+    display: none;
+}
+
+
+/* =====================================================
+   4. STATUS INDICATOR
+===================================================== */
+
+#status {
+    background: var(--success);
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    position: absolute;
+    right: 10px;
+    top: 23px;
+}
+
+
+/* =====================================================
+   5. MAIN CHAT BOX
+===================================================== */
+
+.chat-box {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    margin: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+
+/* =====================================================
+   6. CHAT HEADER
+===================================================== */
+
+.header-chat {
+    font-size: 15px;
+    padding: calc(14px + env(safe-area-inset-top)) 16px 14px;
+    text-align: center;
+    font-weight: bold;
+    font-family: var(--font);
+    color: var(--main-text);
+    background: var(--glass);
+
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    backdrop-filter: blur(24px) saturate(160%);
+
+    border-bottom: 1px solid var(--glass-border);
+
+    box-shadow:
+        inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+
+    flex-shrink: 0;
+}
+
+.header-chat .brand-title {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.4;
+    letter-spacing: 3px;
+    font-family: var(--font);
+    font-weight: bold;
+    color: var(--main-text);
+}
+
+
+/* =====================================================
+   7. SIDEBAR BUTTON
+===================================================== */
+
+.side-button {
+    position: absolute;
+    top: 6px;
+    left: 8px;
+    margin-right: 10px;
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+
+    background: var(--glass);
+    border: 1.5px solid var(--glass-border);
+    border-radius: 10px;
+
+    color: var(--main-text);
+    font-size: 16px;
+    cursor: pointer;
+
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    backdrop-filter: blur(18px) saturate(150%);
+
+    box-shadow:
+        inset 0 1px 0 var(--glass-highlight);
+}
+
+
+/* =====================================================
+   8. SIDEBAR
+===================================================== */
+
+.side-bar {
+    display: grid;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+
+    width: 260px;
+
+    background: var(--bg-color);
+
+    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.08);
+
+    border-right: 1.5px solid var(--glass-border);
+
+    z-index: 20;
+
+    padding: 16px;
+
+    grid-template-rows: auto 1fr auto;
+
+    align-content: start;
+    gap: 6px;
+
+    height: 100vh;
+}
+
+.side-button.moved {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    left: auto;
+}
+
+.new-chat-btn {
+    margin-top: 38px;
+}
+
+.new-chat-btn,
+.settings-btn,
+.profile-card {
+    font-family: var(--font);
+    cursor: pointer;
+    padding: 10px;
+    place-items: center;
+
+    background: var(--glass);
+    border: 1.5px solid var(--glass-border);
+    border-radius: 10px;
+
+    color: var(--main-text);
+    font-size: 16px;
+
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    backdrop-filter: blur(18px) saturate(150%);
+
+    box-shadow:
+        inset 0 1px 0 var(--glass-highlight);
+}
+
+
+/* =====================================================
+   9. DOWNLOAD BUTTON
+===================================================== */
+
+.download-btn {
+    background: #0084ff;
+    border: 1px solid rgba(160, 210, 255, 0.45);
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-family: var(--font);
+    font-size: 15px;
+
+    height: fit-content;
+
+    justify-self: center;
+    align-self: center;
+}
+
+
+/* =====================================================
+   10. SIDEBAR BOTTOM
+===================================================== */
+
+.section-bottom {
+    border-top: 1px solid #e5e7eb;
+    padding-top: 12px;
+
+    display: grid;
+    gap: 8px;
+}
+
+.side-bar i {
+    font-weight: bold;
+}
+
+.side-bar.active {
+    display: grid;
+}
+
+.side-bar a {
+    color: #111;
+    text-decoration: none;
+    padding: 10px;
+    background: #f1f5f9;
+    border-radius: 8px;
+    font-family: var(--font);
+}
+
+.section p {
+    font-size: 25px;
+    font-family: var(--font);
+    color: var(--main-text);
+}
+
+
+/* =====================================================
+   11. CHAT HISTORY
+===================================================== */
+
+.chat-history {
+    display: grid;
+    width: 100%;
+
+    color: var(--secondary-text);
+
+    font-family: var(--font);
+
+    gap: 15px;
+
+    overflow-y: auto;
+    scroll-behavior: smooth;
+
+    -webkit-overflow-scrolling: touch;
+
+    max-height: 250px;
+}
+
+.chat-item {
+    width: 100%;
+    padding: 8px;
+    cursor: pointer;
+    border-radius: 8px;
+
+    color: var(--secondary-text);
+
+    font-family: inherit;
+}
+
+.chat-item.active {
+    background: var(--secondary-bg);
+    color: var(--main-text);
+}
+
+
+/* =====================================================
+   12. MESSAGES CONTAINER
+===================================================== */
+
+.messages {
+    flex: 1;
+    min-height: 0;
+
+    padding: 18px 14px;
+
+    overflow-y: auto;
+
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    background: transparent;
+
+    scroll-behavior: smooth;
+
+    -webkit-overflow-scrolling: touch;
+
+    max-width: 820px;
+    width: 100%;
+
+    margin: 0 auto;
+}
+
+.messages::-webkit-scrollbar {
+    width: 6px;
+}
+
+.messages::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 6px;
+}
+
+
+/* =====================================================
+   13. MESSAGE BUBBLES
+===================================================== */
+
+.msgClazz,
+.aiClazz {
+    padding: 11px 16px;
+
+    border-radius: 20px;
+
+    color: var(--main-text);
+
+    font-family: var(--font);
+
+    max-width: 82%;
+    width: fit-content;
+
+    overflow-wrap: anywhere;
+    word-break: break-word;
+
+    border: 1px solid var(--glass-border);
+
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    backdrop-filter: blur(18px) saturate(150%);
+
+    box-shadow:
+        inset 0 1px 0 var(--glass-highlight),
+        0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.msgClazz {
+    background: rgba(0, 132, 255, 0.45);
+
+    border-color: rgba(120, 190, 255, 0.35);
+
+    align-self: flex-end;
+
+    border-bottom-right-radius: 6px;
+}
+    
+  .msgClazz img  {
+    max-width: 200px;
+    max-height: 200px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 12px;
+    display: block;
+    margin-top: 8px;
+}
+    
+  .msgClazz video  {
+    max-width: 250px;
+    max-height: 250px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 12px;
+    display: block;
+    margin-top: 8px;
+}    
+    
+    
+
+.aiClazz {
+    background: var(--glass);
+
+    align-self: flex-start;
+
+    border-bottom-left-radius: 6px;
+}
+
+.aiClazz > :first-child {
+    margin-top: 0;
+}
+
+.aiClazz > :last-child {
+    margin-bottom: 0;
+}
+
+.aiClazz pre {
+    max-width: 100%;
+    overflow-x: auto;
+
+    background: rgba(0, 0, 0, 0.40);
+
+    border: 1px solid rgba(255, 255, 255, 0.08);
+
+    padding: 10px;
+
+    border-radius: 12px;
+}
+
+.aiClazz code {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    font-size: 0.9em;
+}
+
+.aiClazz img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 12px;
+}
+
+.aiClazz table {
+    max-width: 100%;
+    display: block;
+    overflow-x: auto;
+}
+
+
+/* =====================================================
+   14. INPUT AREA
+===================================================== */
+
+.input-area {
+    flex-shrink: 0;
+
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    width: calc(100% - 24px);
+    max-width: 800px;
+
+    margin: 0 auto calc(12px + env(safe-area-inset-bottom));
+
+    padding: 6px 6px 6px 8px;
+
+    border: 1px solid var(--glass-border);
+
+    border-radius: 999px;
+
+    background: var(--glass-strong);
+
+    -webkit-backdrop-filter: blur(26px) saturate(170%);
+    backdrop-filter: blur(26px) saturate(170%);
+
+    box-shadow:
+        inset 0 1px 0 var(--glass-highlight),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+        0 12px 32px rgba(0, 0, 0, 0.45);
+
+    transition:
+        border-color .2s ease,
+        box-shadow .2s ease;
+}
+
+.input-area:focus-within {
+    border-color: rgba(0, 132, 255, 0.55);
+
+    box-shadow:
+        inset 0 1px 0 var(--glass-highlight),
+        0 0 0 3px rgba(0, 132, 255, 0.18),
+        0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+
+/* =====================================================
+   15. MESSAGE INPUT
+===================================================== */
+
+#msgInput {
+    flex: 1;
+    min-width: 0;
+
+    background: transparent;
+    border: none;
+    border-radius: 999px;
+
+    padding: 12px 14px;
+
+    font-size: 16px;
+
+    color: var(--main-text);
+
+    font-family: var(--font);
+}
+
+#msgInput::placeholder {
+    color: rgba(148, 163, 184, 0.75);
+}
+
+#msgInput:focus {
+    outline: none;
+}
+
+
+/* =====================================================
+   16. INPUT BUTTONS
+===================================================== */
+
+.input-area button {
+    flex-shrink: 0;
+
+    padding: 12px 22px;
+
+    border: 1px solid rgba(160, 210, 255, 0.45);
+
+    border-radius: 999px;
+
+    font-weight: bold;
+    font-size: 14px;
+
+    font-family: var(--font);
+
+    color: #fff;
+
+    cursor: pointer;
+
+    background: var(--blue);
+
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.45),
+        0 6px 18px rgba(0, 132, 255, 0.35);
+
+    transition:
+        transform .12s ease,
+        filter .15s ease,
+        box-shadow .15s ease;
+}
+
+.input-area button i {
+    font-weight: bold;
+}
+
+
+/* =====================================================
+   17. VOICE BUTTON
+===================================================== */
+
+.input-area button.v-chat {
+    display: grid;
+    place-items: center;
+
+    background: transparent;
+
+    width: 35px;
+    height: 35px;
+
+    padding: 0;
+
+    border-radius: 50%;
+
+    flex-shrink: 0;
+
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.25),
+        0 6px 18px rgba(0, 132, 255, 0.15);
+
+    font-size: 18px;
+    line-height: 1;
+}
+
+.v-chat.recording {
+    background: #ff3030;
+    color: white;
+
+    animation: pixiRecording 1s infinite;
+}
+
+
+/* =====================================================
+   18. ATTACHMENT BUTTON
+===================================================== */
+
+#attach-btn {
+    flex-shrink: 0;
+
+    width: 35px;
+    height: 35px;
+
+    padding: 0;
+
+    display: grid;
+    place-items: center;
+
+    border: none;
+    border-radius: 50%;
+
+    background: transparent;
+
+    color: var(--main-text);
+
+    font-size: 18px;
+
+    cursor: pointer;
+}
+
+
+/* =====================================================
+   19. ATTACHMENT MENU
+===================================================== */
+
+.attachment-menu {
+    display: none;
+
+    flex-direction: column;
+
+    position: absolute;
+
+    bottom: 70px;
+    left: 10px;
+
+    width: 180px;
+
+    padding: 10px;
+
+    gap: 10px;
+
+    background: var(--bg-color);
+
+    border: 1px solid gray;
+
+    border-radius: 12px;
+
+    z-index: 1000;
+
+    cursor: pointer;
+
+    transition: 0.1s ease-in-out;
+}
+
+.attachment-menu button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    width: 100%;
+
+    padding: 12px;
+
+    background: transparent;
+
+    color: white;
+
+    border: none;
+
+    border-radius: 8px;
+
+    text-align: left;
+
+    cursor: pointer;
+}
+
+.attachment-menu button:active {
+    background: #252a38;
+}
+
+
+/* =====================================================
+   ATTACHMENT PREVIEW TRAY
+===================================================== */
+
+.attachment-preview {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    width: calc(100% - 24px);
+    max-width: 800px;
+
+    margin: 0 auto 8px;
+    padding: 8px;
+
+    overflow-x: auto;
+
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+}
+
+.attachment-preview[hidden] {
+    display: none;
+}
+
+.attachment-preview-item {
+    position: relative;
+    flex-shrink: 0;
+
+    width: 65px;
+    height: 65px;
+
+    border-radius: 10px;
+    overflow: hidden;
+
+    background: var(--glass-strong);
+    border: 1px solid var(--glass-border);
+}
+
+.attachment-preview-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.attachment-remove {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+
+    width: 21px;
+    height: 21px;
+
+    padding: 0 !important;
+
+    display: grid;
+    place-items: center;
+
+    border: none !important;
+    border-radius: 50% !important;
+
+    background: rgba(0, 0, 0, 0.8) !important;
+    color: white;
+
+    font-size: 11px !important;
+}
+    
+
+/* =====================================================
+   20. RECORDING ANIMATION
+===================================================== */
+
+@keyframes pixiRecording {
+
+    0% {
+        box-shadow: 0 0 0 0 rgba(255, 48, 48, 0.7);
+    }
+
+    70% {
+        box-shadow: 0 0 0 12px rgba(255, 48, 48, 0);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(255, 48, 48, 0);
+    }
+
+}
+
+
+/* =====================================================
+   21. BUTTON INTERACTIONS
+===================================================== */
+
+.input-area button:hover {
+    filter: brightness(1.12);
+}
+
+.input-area button:active {
+    transform: scale(0.95);
+
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.35),
+        0 3px 10px rgba(0, 132, 255, 0.3);
+}
+
+
+/* =====================================================
+   22. SUGGESTION CHIPS
+===================================================== */
+
+.suggestions {
+    position: absolute;
+
+    top: 46%;
+    left: 50%;
+
+    transform: translate(-50%, -50%);
+
+    width: min(92%, 580px);
+
+    z-index: 2;
+
+    text-align: center;
+
+    animation: fadeUp .6s ease both;
+}
+
+.suggestions h2 {
+    margin: 0 0 6px;
+
+    font-family: var(--font);
+
+    font-size: clamp(26px, 7vw, 36px);
+
+    font-weight: 600;
+
+    letter-spacing: .5px;
+
+    color: var(--main-text);
+}
+
+.suggestions p {
+    margin: 0 0 22px;
+
+    font-family: var(--font);
+
+    font-size: 15px;
+
+    color: var(--secondary-text);
+}
+
+.chips {
+    display: grid;
+
+    grid-template-columns: repeat(2, 1fr);
+
+    gap: 10px;
+}
+
+.chip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    text-align: left;
+
+    padding: 13px 14px;
+
+    border: 1px solid var(--glass-border);
+
+    border-radius: 18px;
+
+    background: var(--glass);
+
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    backdrop-filter: blur(20px) saturate(160%);
+
+    box-shadow:
+        inset 0 1px 0 var(--glass-highlight),
+        0 8px 22px rgba(0, 0, 0, 0.35);
+
+    color: var(--main-text);
+
+    font-family: var(--font);
+
+    font-size: 13.5px;
+
+    line-height: 1.3;
+
+    cursor: pointer;
+
+    transition:
+        transform .15s ease,
+        background .2s ease,
+        border-color .2s ease;
+}
+
+.chip i {
+    flex-shrink: 0;
+
+    width: 20px;
+
+    text-align: center;
+
+    font-size: 16px;
+
+    color: var(--secondary-text);
+}
+
+.chip:hover {
+    background: var(--glass-strong);
+
+    border-color: rgba(255, 255, 255, 0.3);
+
+    transform: translateY(-2px);
+}
+
+.chip:active {
+    transform: scale(0.97);
+}
+
+
+/* =====================================================
+   23. SUGGESTION HIDING FIX
+===================================================== */
+
+.suggestions.hidden {
+    display: none !important;
+}
+
+/* Suggestion visibility is managed by the script below. */
+
+/* =====================================================
+   24. SUGGESTION ANIMATION
+===================================================== */
+
+@keyframes fadeUp {
+
+    from {
+        opacity: 0;
+        transform: translate(-50%, calc(-50% + 14px));
+    }
+
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%);
+    }
+
+}
+
+
+/* =====================================================
+   25. FOOTER
+===================================================== */
+
+.footer {
+    border-top: 1px solid var(--glass-border);
+    padding: 10px;
+}
+
+.links {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+}
+
+.links a {
+    font-size: 30px;
+    margin: 10px;
+    color: var(--secondary-text);
+}
+
+.links a:hover {
+    color: var(--blue);
+}
+
+.footer p {
+    color: var(--main-text);
+    text-align: center;
+    font-family: var(--font);
+}
+
+
+/* =====================================================
+   26. MEMORY MODAL
+===================================================== */
+
+.modal {
+    display: none;
+
+    position: fixed;
+    inset: 0;
+
+    background: rgba(0, 0, 0, 0.6);
+
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+
+    justify-content: center;
+    align-items: center;
+
+    z-index: 9999;
+
+    padding: 20px;
+}
+
+.modal-content {
+    background: rgba(17, 24, 39, 0.65);
+
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    backdrop-filter: blur(24px) saturate(160%);
+
+    color: #d0d0d0;
+
+    width: 100%;
+    max-width: 350px;
+
+    padding: 25px;
+
+    border: 1px solid rgba(192, 132, 252, 0.35);
+
+    border-radius: 22px;
+
+    text-align: center;
+
+    box-shadow:
+        inset 0 1px 0 var(--glass-highlight),
+        0 0 40px rgba(123, 44, 255, 0.25);
+}
+
+.modal-content h2 {
+    color: #c084fc;
+    margin-top: 0;
+}
+
+.modal-content p {
+    line-height: 1.6;
+}
+
+#close-modal {
+    background: #7b2cff;
+
+    color: #fff;
+
+    border: 1px solid rgba(255, 255, 255, 0.25);
+
+    padding: 10px 22px;
+
+    border-radius: 999px;
+
+    cursor: pointer;
+
+    font-weight: bold;
+
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+#close-modal:hover {
+    filter: brightness(1.15);
+}
+
+
+/* =====================================================
+   27. REDUCED MOTION
+===================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .suggestions {
+        animation: none;
+    }
+
+    * {
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+
+}
+
+/* =====================================================
+   28. THEME VARIABLES (dark = default, light = override)
+===================================================== */
+
+:root {
+    color-scheme: dark;
+
+    --ub-rgb: 0, 132, 255;          /* your bubble color  */
+    --ub-alpha: 0.45;               /* glass bubble opacity */
+
+    --ai-solid-bg: #182032;         /* AI bubble in solid/square styles */
+    --ai-solid-border: rgba(255, 255, 255, 0.10);
+
+    --bubble-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    --code-bg: rgba(0, 0, 0, 0.40);
+    --scroll-thumb: rgba(255, 255, 255, 0.15);
+
+    --modal-bg: rgba(17, 24, 39, 0.65);
+    --modal-text: #d0d0d0;
+}
+
+:root[data-theme="light"] {
+    color-scheme: light;
+
+    --bg-color: #f3f6fb;
+    --main-text: #0f172a;
+    --secondary-text: #475569;
+    --input-bg: #e2e8f0;
+
+    --glass: rgba(15, 23, 42, 0.05);
+    --glass-strong: rgba(15, 23, 42, 0.08);
+    --glass-border: rgba(15, 23, 42, 0.14);
+    --glass-highlight: rgba(255, 255, 255, 0.85);
+
+    --ub-alpha: 0.92;
+
+    --ai-solid-bg: #e6ebf4;
+    --ai-solid-border: rgba(15, 23, 42, 0.10);
+
+    --bubble-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+    --code-bg: rgba(15, 23, 42, 0.07);
+    --scroll-thumb: rgba(15, 23, 42, 0.25);
+
+    --modal-bg: rgba(255, 255, 255, 0.94);
+    --modal-text: #1e293b;
+}
+
+
+/* =====================================================
+   29. HARDCODED COLORS THAT NEEDED VARIABLES
+===================================================== */
+
+.messages::-webkit-scrollbar-thumb { background: var(--scroll-thumb); }
+
+.aiClazz pre { background: var(--code-bg); }
+
+.attachment-menu button { color: var(--main-text); }
+.attachment-menu button:active { background: var(--glass-strong); }
+
+.chat-item.active { color: #fff; }
+
+.modal-content {
+    background: var(--modal-bg);
+    color: var(--modal-text);
+}
+
+/* The mic icon is white by default, which vanishes on a light page. */
+:root[data-theme="light"] .input-area button.v-chat { color: var(--main-text); }
+:root[data-theme="light"] .input-area button.v-chat.recording { color: #fff; }
+
+/* Softer shadows in light mode (the dark ones look dirty on white). */
+:root[data-theme="light"] .input-area {
+    box-shadow:
+        inset 0 1px 0 var(--glass-highlight),
+        0 8px 24px rgba(15, 23, 42, 0.12);
+}
+
+:root[data-theme="light"] .input-area:focus-within {
+    box-shadow:
+        inset 0 1px 0 var(--glass-highlight),
+        0 0 0 3px rgba(0, 132, 255, 0.18),
+        0 8px 24px rgba(15, 23, 42, 0.12);
+}
+
+:root[data-theme="light"] .chip {
+    box-shadow:
+        inset 0 1px 0 var(--glass-highlight),
+        0 6px 16px rgba(15, 23, 42, 0.10);
+}
+
+
+/* =====================================================
+   30. CHAT BUBBLES (color + 4 styles)
+===================================================== */
+
+:root[data-accent="purple"] { --ub-rgb: 139, 92, 246; }
+:root[data-accent="green"]  { --ub-rgb: 22, 163, 74; }
+:root[data-accent="pink"]   { --ub-rgb: 236, 72, 153; }
+:root[data-accent="orange"] { --ub-rgb: 234, 88, 12; }
+
+/* Glass = the original look, now driven by variables */
+.msgClazz {
+    background: rgba(var(--ub-rgb), var(--ub-alpha));
+    border-color: rgba(var(--ub-rgb), 0.55);
+    color: #fff;
+}
+
+.msgClazz,
+.aiClazz {
+    box-shadow:
+        inset 0 1px 0 var(--glass-highlight),
+        var(--bubble-shadow);
+}
+
+/* Solid + Square share the same flat colors */
+:root[data-bubble="solid"] .msgClazz,
+:root[data-bubble="solid"] .aiClazz,
+:root[data-bubble="square"] .msgClazz,
+:root[data-bubble="square"] .aiClazz {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+}
+
+:root[data-bubble="solid"] .msgClazz,
+:root[data-bubble="square"] .msgClazz {
+    background: rgb(var(--ub-rgb));
+    border-color: transparent;
+}
+
+:root[data-bubble="solid"] .aiClazz,
+:root[data-bubble="square"] .aiClazz {
+    background: var(--ai-solid-bg);
+    border-color: var(--ai-solid-border);
+}
+
+:root[data-bubble="square"] .msgClazz,
+:root[data-bubble="square"] .aiClazz {
+    border-radius: 6px;
+}
+
+/* Minimal: outlined user bubble, AI text with a colored side line */
+:root[data-bubble="minimal"] .msgClazz,
+:root[data-bubble="minimal"] .aiClazz {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+    background: transparent;
+}
+
+:root[data-bubble="minimal"] .msgClazz {
+    border: 1.5px solid rgb(var(--ub-rgb));
+    border-radius: 16px;
+    color: var(--main-text);
+}
+
+:root[data-bubble="minimal"] .aiClazz {
+    border: none;
+    border-left: 3px solid rgba(var(--ub-rgb), 0.7);
+    border-radius: 0;
+    padding: 4px 4px 4px 14px;
+}
+
+
+/* =====================================================
+   31. SETTINGS PANEL
+===================================================== */
+
+.settings-panel {
+    max-width: 380px;
+    max-height: 88vh;
+    max-height: 88dvh;
+    overflow-y: auto;
+
+    text-align: left;
+
+    font-family: var(--font);
+
+    border-color: var(--glass-border);
+}
+
+.settings-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+}
+
+.settings-head h2 {
+    margin: 0;
+    font-family: var(--font);
+    font-size: 22px;
+}
+
+.settings-close {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+
+    border: 1px solid var(--glass-border);
+    border-radius: 50%;
+
+    background: var(--glass);
+    color: var(--main-text);
+
+    cursor: pointer;
+}
+
+.setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    padding: 12px 0;
+
+    border-bottom: 1px solid var(--glass-border);
+
+    font-size: 17px;
+    color: var(--main-text);
+}
+
+.setting-row select {
+    padding: 8px 10px;
+
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+
+    background: var(--glass-strong);
+    color: var(--main-text);
+
+    font-family: inherit;
+    font-size: 16px;
+}
+
+.setting-row select option {
+    background: var(--bg-color);
+    color: var(--main-text);
+}
+
+/* The light/dark switch */
+.switch {
+    position: relative;
+
+    width: 54px;
+    height: 30px;
+
+    padding: 0;
+
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+
+    background: var(--glass-strong);
+
+    cursor: pointer;
+
+    transition: background .2s ease;
+}
+
+.switch .knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+
+    width: 22px;
+    height: 22px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 50%;
+
+    background: #fff;
+    color: #334155;
+
+    font-size: 12px;
+
+    transition: transform .2s ease;
+}
+
+.switch[aria-checked="true"] {
+    background: var(--blue);
+}
+
+.switch[aria-checked="true"] .knob {
+    transform: translateX(24px);
+}
+
+.setting-group {
+    padding-top: 14px;
+}
+
+.setting-title {
+    margin: 0 0 8px;
+    font-size: 17px;
+    color: var(--main-text);
+}
+
+.option-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.opt {
+    padding: 8px 14px;
+
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+
+    background: var(--glass);
+    color: var(--main-text);
+
+    font-family: inherit;
+    font-size: 15px;
+
+    cursor: pointer;
+}
+
+.opt[aria-pressed="true"] {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #fff;
+}
+
+.swatch {
+    width: 32px;
+    height: 32px;
+
+    padding: 0;
+
+    border: 2px solid transparent;
+    border-radius: 50%;
+
+    cursor: pointer;
+}
+
+.swatch[aria-pressed="true"] {
+    outline: 2px solid var(--main-text);
+    outline-offset: 2px;
+}
+
+.bubble-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    margin-top: 16px;
+    padding: 12px;
+
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+
+    background: var(--glass);
+}
+
+.bubble-preview .msgClazz,
+.bubble-preview .aiClazz {
+    font-size: 14px;
+}
+
+/* Send button: blue in dark mode (original), dark slate in light mode */
+:root[data-theme="light"] #send-btn {
+    background: var(--main-text);
+    border-color: rgba(15, 23, 42, 0.45);
+    color: #fff;
+
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.25),
+        0 6px 18px rgba(15, 23, 42, 0.25);
+}
+
+:root[data-theme="light"] #send-btn:active {
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        0 3px 10px rgba(15, 23, 42, 0.25);
+}
+
+
+    /* Fixes: sidebar layout and safe areas */
+.side-bar { display: flex; flex-direction: column; height: auto;
+    padding-top: calc(16px + env(safe-area-inset-top));
+    padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+.side-bar.active { display: flex; }
+.side-bar .section { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.side-bar .chat-history { flex: 1; min-height: 0; max-height: none; align-content: start; }
+.side-button { top: calc(6px + env(safe-area-inset-top)); }
+.side-button.moved { top: calc(12px + env(safe-area-inset-top)); }
+
+    
+/* ===== Clean minimal theme ===== */
+:root { --font: "Figtree", system-ui, -apple-system, sans-serif;
+  --bg-color:#111214; --surface:#1a1c1f; --main-text:#ececee; --secondary-text:#9a9ca3;
+  --line:#2a2d32; --glass:transparent; --glass-strong:#222529; --glass-border:var(--line);
+  --glass-highlight:transparent; --ai-solid-bg:#1d1f23; --ai-solid-border:transparent;
+  --modal-bg:#1a1c1f; --code-bg:#0b0c0e; }
+:root[data-theme="light"] { --bg-color:#fff; --surface:#f6f6f7; --main-text:#17181a;
+  --secondary-text:#62656c; --line:#e6e7ea; --glass:transparent; --glass-strong:#f0f1f3;
+  --glass-border:var(--line); --glass-highlight:transparent; --ai-solid-bg:#f3f4f6;
+  --modal-bg:#fff; --code-bg:#f3f4f6; }
+body, button, input, select { font-family: var(--font); }
+*, *::before, *::after { -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
+button:focus-visible, select:focus-visible { outline:2px solid rgb(var(--ub-rgb)); outline-offset:2px; }
+
+.header-chat { background:var(--bg-color); box-shadow:none; }
+.header-chat .brand-title { font-size:15px; font-weight:600; letter-spacing:.04em; }
+.side-button { border:0; box-shadow:none; }
+
+/* messages */
+.messages { max-width:760px; gap:18px; padding:24px 16px; }
+.msgClazz, .aiClazz { font-size:16px; line-height:1.55; }
+:root[data-theme] .msgClazz, :root[data-theme] .aiClazz { box-shadow:none; }
+:root[data-bubble="glass"] .msgClazz { background:rgba(var(--ub-rgb),.16); border-color:transparent;
+  color:var(--main-text); border-radius:18px 18px 4px 18px; }
+:root[data-bubble="glass"] .aiClazz { background:transparent; border:0; padding:0; max-width:100%; }
+
+/* welcome screen */
+.suggestions h2 { font-size:clamp(24px,6vw,30px); letter-spacing:-.01em; }
+.suggestions p { font-size:15px; }
+.chips { gap:8px; }
+:root[data-theme] .chip { background:transparent; box-shadow:none; border-radius:12px; font-size:14px; }
+:root[data-theme] .chip:hover { background:var(--glass-strong); transform:none; }
+
+/* input bar */
+:root[data-theme] .input-area { background:var(--surface); box-shadow:none; border-radius:24px; }
+:root[data-theme] .input-area:focus-within { border-color:rgb(var(--ub-rgb)); box-shadow:none; }
+:root[data-theme] #send-btn { width:38px; height:38px; padding:0; border:0; box-shadow:none;
+  background:rgb(var(--ub-rgb)); color:#fff; }
+:root[data-theme] .input-area button.v-chat { border:0; box-shadow:none; color:var(--main-text); }
+:root[data-theme] .input-area button.v-chat.recording { color:#fff; }
+ :root[data-theme="light"] .input-area button.v-chat.recording { color: #000; }
+.attachment-menu { background:var(--surface); border-color:var(--line); box-shadow:0 8px 24px #0003; }
+
+/* sidebar */
+.side-bar { width:min(280px,85vw); background:var(--surface); border-right:1px solid var(--line);
+  box-shadow:none; gap:8px; }
+.new-chat-btn, .settings-btn, .profile-card, .download-btn { display:flex; align-items:center;
+  gap:12px; width:100%; padding:11px 12px; border:0; border-radius:10px; box-shadow:none;
+  background:transparent; color:var(--main-text); font-size:15px; font-weight:500;
+  justify-content:flex-start; align-self:stretch; }
+.new-chat-btn { margin-top:44px; border:1px solid var(--line); background:var(--bg-color); }
+.new-chat-btn:hover, .settings-btn:hover, .profile-card:hover, .download-btn:hover,
+.chat-item:hover { background:var(--glass-strong); }
+.side-bar i { width:18px; text-align:center; font-weight:900; }
+.section p.section-title { font-size:13px; font-weight:600; color:var(--secondary-text); margin:14px 12px 6px; }
+.chat-history { gap:2px; font-size:14px; }
+.chat-item { padding:10px 12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex-shrink:0; }
+.chat-item.active { background:var(--glass-strong); color:var(--main-text); font-weight:600; }
+.section-bottom { border-top:1px solid var(--line); gap:2px; }
+
+/* settings */
+.modal-content { border:1px solid var(--line); border-radius:18px; box-shadow:0 20px 50px #0005; }
+.modal-content h2 { color:var(--main-text); }
+.settings-head h2 { font-size:19px; font-weight:600; }
+.settings-close { border:0; }
+.setting-row, .setting-title { font-size:15px; }
+.setting-title { font-weight:600; }
+.opt { border-radius:8px; font-size:14px; }
+.opt[aria-pressed="true"] { background:rgb(var(--ub-rgb)); border-color:transparent; }
+.switch[aria-checked="true"] { background:rgb(var(--ub-rgb)); }
+.bubble-preview { background:var(--bg-color); }
+#close-modal { background:rgb(var(--ub-rgb)); border:0; box-shadow:none; }
+
+    
+/* ===== Soft sky blue (main theme) ===== */
+:root[data-accent="blue"] { --ub-rgb:3,115,183; }
+:root[data-theme="light"] { --bg-color:#eaf6ff; --surface:#fff; --main-text:#12324a;
+  --secondary-text:#4d6a80; --line:#cfe6f6; --glass-strong:#dff0fc; --ai-solid-bg:#fff;
+  --modal-bg:#fff; --code-bg:#f0f8fe; --scroll-thumb:#a9d3ef; }
+:root[data-theme="dark"] { --bg-color:#0d1a26; --surface:#13263700; --surface:#132637;
+  --line:#23405a; --glass-strong:#1a334a; --ai-solid-bg:#132637; --modal-bg:#132637; }
+:root[data-theme="light"] body { background:linear-gradient(180deg,#d9efff 0%,#f3faff 55%,#fff 100%) fixed; }
+:root[data-theme="light"] .header-chat { background:transparent; border-bottom-color:transparent; }
+:root[data-theme="light"] .input-area { background:#fff; border-color:var(--line);
+  box-shadow:0 8px 28px rgba(56,150,210,.18); }
+:root[data-theme="light"] .input-area:focus-within { box-shadow:0 0 0 4px rgba(56,189,248,.22); }
+:root[data-theme="light"] .side-bar { background:#f4faff; }
+:root[data-theme="light"] .modal { background:rgba(18,50,74,.28); }
+:root[data-theme="light"] .modal-content { box-shadow:0 20px 50px rgba(40,120,180,.22); }
+:root[data-theme="light"][data-bubble="glass"] .msgClazz { background:#cdeaff; }
+:root[data-theme="light"][data-bubble="glass"] .aiClazz { background:#fff; padding:12px 16px;
+  max-width:92%; border-radius:18px 18px 18px 4px; box-shadow:0 4px 16px rgba(56,150,210,.12); }
+.pixi-mark { display:block; margin:0 auto 18px; filter:drop-shadow(0 10px 18px rgba(56,189,248,.35)); }
+
+    
+/* ===== Expanding text bar ===== */
+.input-area { align-items:flex-end; border-radius:24px; }
+#msgInput { display:block; resize:none; height:44px; padding:10px 8px; line-height:24px;
+  border-radius:0; white-space:pre-wrap; overflow-wrap:anywhere; overflow-x:hidden;
+  overflow-y:hidden; transition:height .15s ease; }
+.input-area #attach-btn, .input-area button.v-chat, .input-area #send-btn { margin-bottom:3px; }
+
+    
+/* ===== Messenger style with Pixi character ===== */
+.header-chat { display:flex; flex-direction:column; align-items:center; gap:2px; }
+.header-chat .brand-title { font-size:15px; letter-spacing:0; }
+.mood { margin:0; font-size:12px; font-weight:500; color:var(--secondary-text); }
+.pixi-face { filter:drop-shadow(0 6px 12px rgba(56,189,248,.35)); }
+.eyes { transform-origin:60px 62px; animation:blink 4.5s infinite; }
+body[data-mood="Thinking"] .header-face { animation:bob .9s ease-in-out infinite; }
+body[data-mood="Listening"] .header-face { animation:bob 1.6s ease-in-out infinite;
+  filter:drop-shadow(0 0 10px #38bdf8); }
+@keyframes blink { 0%,93%,100% { transform:scaleY(1); } 96% { transform:scaleY(.1); } }
+@keyframes bob { 50% { transform:translateY(-4px) rotate(-4deg); } }
+.messages { gap:10px; }
+.msgClazz, .aiClazz { animation:pop .22s ease-out; }
+@keyframes pop { from { opacity:0; transform:translateY(8px) scale(.97); } }
+:root[data-theme][data-bubble="glass"] .msgClazz { background:rgb(var(--ub-rgb)); color:#fff;
+  border-radius:22px 22px 6px 22px; }
+:root[data-theme][data-bubble="glass"] .aiClazz { background:var(--surface); padding:11px 16px;
+  max-width:88%; border-radius:22px 22px 22px 6px; box-shadow:0 3px 12px rgba(56,150,210,.12); }
+.typing-dots { display:flex; gap:5px; }
+.typing-dots span { width:7px; height:7px; margin:8px 0; border-radius:50%;
+  background:var(--secondary-text); animation:dot 1s infinite; }
+.typing-dots span:nth-child(2) { animation-delay:.15s; }
+.typing-dots span:nth-child(3) { animation-delay:.3s; }
+@keyframes dot { 40% { transform:translateY(-5px); opacity:.5; } }
+@media (prefers-reduced-motion:reduce) { .eyes, .header-face, .msgClazz, .aiClazz,
+  .typing-dots span { animation:none !important; } }
+
+    :root[data-theme] #attach-btn, :root[data-theme] .attachment-menu button { box-shadow:none; }
+
+    /* ===== Settings screen ===== */
+#settingsModal { padding:0; background:var(--bg-color); }
+#settingsModal .settings-panel { width:100%; max-width:none; height:100%; max-height:none;
+  border:0; border-radius:0; box-shadow:none; background:var(--bg-color);
+  padding:calc(12px + env(safe-area-inset-top)) max(20px, calc((100% - 560px) / 2))
+  calc(32px + env(safe-area-inset-bottom)); }
+.settings-head { justify-content:flex-start; flex-direction:row-reverse; justify-content:flex-end; gap:12px; }
+.setting-title.group { margin:28px 0 2px; color:var(--secondary-text); }
+.action { display:block; width:100%; margin-top:8px; padding:13px; border:1px solid var(--line);
+  border-radius:12px; background:var(--surface); color:var(--main-text); font-size:15px; cursor:pointer; }
+.action.danger { color:#c62828; }
+:root[data-theme="dark"] .action.danger { color:#ff8a80; }
+.about { text-align:center; font-size:13px; color:var(--secondary-text); margin-top:28px; }
+:root[data-size="small"] .messages > div { font-size:14px; }
+:root[data-size="large"] .messages > div { font-size:19px; }
+:root[data-motion="off"] *, :root[data-motion="off"] .eyes { animation:none !important; transition:none !important; }
+
+    /* ===== Attachment menu ===== */
+.attachment-menu { width:180px; padding:6px; gap:2px; border-radius:22px; bottom:calc(100% + 10px); left:0;
+  background:var(--surface); border:1px solid var(--line); box-shadow:0 14px 36px rgba(40,120,180,.20);
+  transform-origin:bottom left; animation:menuIn .2s ease-out; }
+:root[data-theme] .attachment-menu button { display:flex; align-items:center; gap:12px; padding:11px 12px;
+  border-radius:14px; font-size:15px; font-weight:500; }
+.menu-icon { width:20px; height:20px; flex-shrink:0; color:var(--main-text); }
+@keyframes menuIn { from { opacity:0; transform:translateY(8px) scale(.95); } }
+@media (prefers-reduced-motion:reduce) { .attachment-menu { animation:none; } }
+
+    /* ===== Message actions, stop and code ===== */
+.msg-actions { display:flex; gap:2px; margin-top:-6px; flex-shrink:0; }
+.msg-actions.user { align-self:flex-end; }
+.msg-actions button { width:30px; height:30px; padding:6px; border:0; border-radius:9px;
+  background:transparent; color:var(--secondary-text); cursor:pointer; }
+.msg-actions button:hover { background:var(--glass-strong); }
+.msg-actions button.done { color:#15803d; background:var(--glass-strong); }
+.msg-actions svg { display:block; width:100%; height:100%; }
+.stop-square { display:block; width:12px; height:12px; margin:auto; border-radius:3px; background:#fff; }
+.msgClazz, .aiClazz { flex-shrink:0; }
+.code-block { margin:10px 0; border-radius:12px; overflow:hidden; background:#0d1117; color:#e6edf3; }
+.code-head { display:flex; justify-content:space-between; align-items:center; padding:6px 8px 6px 14px;
+  font-size:12px; background:#161b22; color:#9da7b3; }
+.code-head button { border:0; background:transparent; color:#e6edf3; font-size:12px; padding:4px 8px; cursor:pointer; }
+.code-block pre, :root[data-theme] .code-block pre { margin:0; border:0; border-radius:0; background:transparent; }
+.code-block code, .code-block code.hljs { background:transparent; padding:0; white-space:pre; word-break:normal; overflow-wrap:normal; }
+
+    /* ===== Agent layout ===== */
+:root[data-theme="light"] { --bg-color:#fff; --line:#e8eaef; --main-text:#141518; --secondary-text:#70737c;
+  --ai-solid-bg:#eeeff1; --glass-strong:#eef1f6; }
+:root[data-theme="light"] body { background:linear-gradient(180deg,#fff 45%,#e8f3ff 75%,#bcdcff 100%) fixed; }
+.header-chat { padding:calc(10px + env(safe-area-inset-top)) 16px 6px; border:0; gap:0; }
+.header-chat .header-face { width:38px; height:38px; }
+.header-chat .brand-title { margin-top:-4px; position:relative; font-size:12px; padding:1px 12px; border-radius:99px;
+  background:var(--surface); box-shadow:0 2px 10px #0000001a; }
+.mood { display:none; margin-top:3px; font-size:11px; }
+body[data-mood="Thinking"] .mood, body[data-mood="Listening"] .mood { display:block; }
+.side-button, .side-button.moved { width:40px; height:40px; border-radius:50%; background:var(--surface);
+  box-shadow:0 3px 14px #0000001a; }
+.side-button { left:14px; top:calc(12px + env(safe-area-inset-top)); }
+.ic { width:22px; height:22px; flex-shrink:0; }
+.suggestions { top:auto; bottom:auto; position:static; transform:none; animation:none; width:auto; margin:0 16px;
+  order:-1; text-align:left; }
+.header-chat { order:-2; }
+.suggestions .pixi-mark, .suggestions p { display:none; }
+.suggestions h2 { display:inline-block; font-size:15px; font-weight:400; letter-spacing:0; padding:11px 16px;
+  margin:14px 0 0; border-radius:20px; background:var(--ai-solid-bg); }
+.suggestions:not(.hidden) + .attachment-preview { margin-top:auto; }
+.suggestions:not(.hidden) ~ .input-area { margin-top:0; }
+.messages { gap:8px; }
+.msgClazz, .aiClazz { font-size:15px; }
+:root[data-theme][data-bubble="glass"] .msgClazz { background:rgba(var(--ub-rgb),.18); color:var(--main-text); border-radius:20px; }
+:root[data-theme="light"][data-accent="blue"][data-bubble="glass"] .msgClazz { background:#cfe6ff; }
+:root[data-theme][data-bubble="glass"] .aiClazz { background:var(--ai-solid-bg); box-shadow:none; border-radius:20px; }
+:root[data-theme] .input-area { margin-bottom:8px; background:var(--surface); box-shadow:0 4px 18px #0000001a; border-color:transparent; }
+:root[data-theme] .input-area:focus-within { border-color:var(--line); box-shadow:0 4px 18px #0000001f; }
+.input-area #send-btn { display:grid; place-items:center; }
+.input-area:has(#msgInput:placeholder-shown):not(.busy) #send-btn { display:none; }
+.attachment-preview:not([hidden]) + .input-area #send-btn { display:grid !important; }
+.tabbar { display:flex; justify-content:space-around; flex-shrink:0; width:calc(100% - 24px); max-width:800px;
+  margin:0 auto calc(10px + env(safe-area-inset-bottom)); padding:5px; border-radius:99px;
+  background:var(--surface); box-shadow:0 4px 18px #0000001a; }
+.tabbar button { display:grid; place-items:center; width:52px; height:40px; border:0; border-radius:99px;
+  background:transparent; color:var(--main-text); cursor:pointer; }
+.tabbar button.current { background:var(--glass-strong); }
+.chat-box:has(#msgInput:focus) .tabbar { display:none; }
+.page { position:fixed; z-index:10; inset:0 0 calc(70px + env(safe-area-inset-bottom)) 0; overflow-y:auto;
+  padding:calc(24px + env(safe-area-inset-top)) max(18px, calc((100% - 560px)/2)) 24px;
+  background:var(--bg-color); color:var(--main-text); }
+.page[hidden] { display:none; }
+.idea, .task-add input, .page li { border:1px solid var(--line); border-radius:16px; background:var(--surface);
+  color:var(--main-text); font-size:15px; }
+.idea { display:block; width:100%; margin-bottom:10px; padding:16px; text-align:left; cursor:pointer; }
+.task-add { display:flex; gap:8px; }
+.task-add input { flex:1; min-width:0; padding:12px 14px; }
+.task-add button { border:0; border-radius:16px; padding:0 18px; color:#fff; background:rgb(var(--ub-rgb)); }
+.page ul { list-style:none; padding:0; }
+.page li { display:flex; align-items:center; gap:10px; margin-bottom:8px; padding:12px 14px; }
+.page li label { flex:1; display:flex; gap:10px; overflow-wrap:anywhere; }
+.page li input:checked + span { text-decoration:line-through; color:var(--secondary-text); }
+.page li button { border:0; background:none; color:var(--secondary-text); font-size:20px; }
+
+    /* ===== Algerian, with Rye where a device doesn't have it ===== */
+:root { --font: "Cormorant Unicase", serif; }
+body, button, input, select, textarea, .msgClazz, .aiClazz, .chat-history { font-family: var(--font); }
+code, pre, .code-block code { font-family: ui-monospace, Menlo, Consolas, monospace; }
+
+    /* ===== Centered greeting ===== */
+.suggestions { position:absolute; top:46%; left:50%; transform:translate(-50%,-50%); width:min(86%,520px);
+  margin:0; text-align:center; pointer-events:none; }
+.suggestions h2 { display:block; margin:0; padding:0; background:none; font-size:clamp(24px,7vw,34px);
+  line-height:1.3; }
+
+    :root[data-font="cormorant"] { --font: "Cormorant Unicase", serif; }
+:root[data-font="cinzel"] { --font: "Cinzel", serif; }
+:root[data-font="medieval"] { --font: "MedievalSharp", cursive; }
+:root[data-font="uncial"] { --font: "Uncial Antiqua", cursive; }
+:root[data-font="almendra"] { --font: "Almendra", serif; }
+:root[data-font="fell"] { --font: "IM Fell English", serif; }
+:root[data-font="pirata"] { --font: "Pirata One", cursive; }
+:root[data-font="fraktur"] { --font: "UnifrakturMaguntia", cursive; }
+</style>
+
+</head>
+
+
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs><radialGradient id="orb" cx="35%" cy="30%" r="75%">
+        <stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#bae6fd"/><stop offset="1" stop-color="#38bdf8"/>
+    </radialGradient></defs>
+</svg>
+
+
+<!-- ==================================================
+     1. SIDEBAR
+================================================== -->
+
+<div class="side-bar">
+
+    <button class="new-chat-btn" type="button">
+        <i class="fa-solid fa-plus"></i>
+        <span data-i18n="newChat">New Chat</span>
+    </button>
+
+    <button class="download-btn" id="download-btn" type="button">
+        <i class="fa-solid fa-download"></i>
+        <span data-i18n="downloadPixi">Download Pixi</span>
+    </button>
+
+    <div class="section">
+
+        <p class="section-title" data-i18n="chats">Chats</p>
+
+        <div class="chat-history"></div>
+
+    </div>
+
+    <div class="section-bottom">
+
+        <button class="settings-btn" type="button">
+            <i class="fa-solid fa-gear"></i>
+            <span data-i18n="settings">Settings</span>
+        </button>
+
+        <button class="profile-card" type="button">
+            <i class="fa-solid fa-user"></i>
+            <span data-i18n="profile">Profile</span>
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- ==================================================
+     2. OLD HEADER CONTENT
+================================================== -->
+
+<header>
+    Welcome to <span id="span">PIXI AI</span>
+</header>
+
+<div class="auto-type-box">
+
+    <div id="text-type">
+        The dark Lr Ai. Powered by Lr Arcanon
+    </div>
+
+</div>
+
+
+<!-- ==================================================
+     3. MAIN CHAT INTERFACE
+================================================== -->
+
+<div class="chat-box">
+
+
+    <!-- CHAT HEADER -->
+
+    <div class="header-chat">
+
+        <button
+            class="side-button"
+            type="button"
+            aria-label="Open navigation menu"
+        >
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h14M5 15h14"/></svg>
+        </button>
+
+        <svg class="pixi-face header-face" viewBox="0 0 120 120" width="46" height="46" aria-hidden="true">
+            <circle cx="60" cy="60" r="54" fill="url(#orb)"/>
+            <g class="eyes" fill="#12324a"><ellipse cx="44" cy="62" rx="6" ry="9"/><ellipse cx="76" cy="62" rx="6" ry="9"/></g>
+            <path d="M51 79q9 8 18 0" fill="none" stroke="#12324a" stroke-width="4" stroke-linecap="round"/>
+            <path d="M92 12c2 9 5 12 14 14-9 2-12 5-14 14-2-9-5-12-14-14 9-2 12-5 14-14Z" fill="#fff" stroke="#38bdf8" stroke-width="2"/>
+        </svg>
+        <h1 class="brand-title">Pixi</h1>
+        <p class="mood" id="mood" aria-live="polite" data-i18n="moodReady">Ready when you are</p>
+
+        <div
+            id="status"
+            role="status"
+            aria-label="Connection status"
+        ></div>
+
+    </div>
+
+
+    <!-- MESSAGE DISPLAY -->
+
+    <div class="messages"></div>
+
+
+    <!-- ==================================================
+         4. STARTER SUGGESTIONS
+    ================================================== -->
+
+    <section
+        class="suggestions"
+        id="suggestions"
+        aria-labelledby="suggestions-title"
+    >
+
+        <svg class="pixi-face pixi-mark" viewBox="0 0 120 120" width="112" height="112" aria-hidden="true">
+            <circle cx="60" cy="60" r="54" fill="url(#orb)"/>
+            <g class="eyes" fill="#12324a"><ellipse cx="44" cy="62" rx="6" ry="9"/><ellipse cx="76" cy="62" rx="6" ry="9"/></g>
+            <path d="M51 79q9 8 18 0" fill="none" stroke="#12324a" stroke-width="4" stroke-linecap="round"/>
+            <path d="M92 12c2 9 5 12 14 14-9 2-12 5-14 14-2-9-5-12-14-14 9-2 12-5 14-14Z" fill="#fff" stroke="#38bdf8" stroke-width="2"/>
+        </svg>
+
+        <h2 id="suggestions-title">
+            What shall we unravel today?
+        </h2>
+
+        <p data-i18n="suggestionsSub">
+            Type a message to begin
+        </p>
+
+    </section>
+
+
+    <!-- ==================================================
+         5. INPUT AREA
+    ================================================== -->
+    
+<!-- SELECTED ATTACHMENTS PREVIEW -->
+
+<div
+    id="attachment-preview"
+    class="attachment-preview"
+    hidden
+></div>
+    
+    <div class="input-area">
+
+
+        <!-- ATTACHMENT BUTTON -->
+
+        <button
+            id="attach-btn"
+            type="button"
+            aria-label="Attach a file"
+        >
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+
+
+        <!-- HIDDEN FILE INPUTS -->
+
+        <div class="file-upload">
+
+            <input
+                type="file"
+                id="imgInput"
+                multiple
+                accept="image/*"
+                hidden
+            >
+
+           <!-- VIDEOS -->
+    <input
+        type="file"
+        id="videoInput"
+        accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov"
+        multiple
+        hidden
+    >
+
+    <!-- DOCUMENTS -->
+    <input
+        type="file"
+        id="docInput"
+        accept=".pdf,.docx,.txt,.xls,.xlsx,.csv,.json"
+        multiple
+        hidden
+    >
+
+</div>
+
+
+        <!-- ATTACHMENT MENU -->
+
+        <div
+            class="attachment-menu"
+            id="attachmentMenu"
+        >
+
+            <button
+                type="button"
+                id="imageOption"
+            >
+                <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="4.500" width="17" height="15" rx="4"/><circle cx="9" cy="10" r="1.500"/><path d="m4 17 5-4 4 3 3-3 4 4"/></svg>
+                <span data-i18n="images">Images</span>
+            </button>
+
+
+            <button
+                type="button"
+                id="videoOption"
+            >
+                <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3.500"/><path d="m16 10.500 5-3v9l-5-3"/></svg>
+                <span data-i18n="videos">Videos</span>
+            </button>
+
+
+            <button
+                type="button"
+                id="documentOption"
+            >
+                <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.500 3H8a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3V8.500Z"/><path d="M13.500 3v3a2.500 2.500 0 0 0 2.500 2.500h3M9 13h6M9 16.500h4"/></svg>
+                <span data-i18n="documents">Documents</span>
+            </button>
+
+        </div>
+
+
+        <!-- MESSAGE INPUT -->
+
+        <textarea
+            id="msgInput"
+            rows="1"
+            placeholder="Summon pixi"
+            data-i18n-placeholder="placeholder"
+            aria-label="Message to Pixi"
+        ></textarea>
+
+
+        <!-- VOICE CHAT BUTTON -->
+
+        <button
+            id="vocal-chat"
+            class="v-chat"
+            type="button"
+            aria-label="Start voice chat"
+        >
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        </button>
+
+
+        <!-- SEND BUTTON -->
+
+        <button
+            id="send-btn"
+            type="button"
+            aria-label="Send message"
+        >
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+        </button>
+
+
+    </div>
+
+    <nav class="tabbar">
+        <button type="button" data-tab="chat" data-i18n-aria="tabChat" aria-label="chat"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4a8 7.500 0 0 1 0 15c-1.300 0-2.500-.3-3.600-.8L4 19.500l1.300-3.700A7.200 7.200 0 0 1 4 11.500 8 7.500 0 0 1 12 4Z"/></svg></button>
+        <button type="button" data-tab="chats" data-i18n-aria="chats" aria-label="chats"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="13" height="13" rx="3"/><path d="M8 4h9a3 3 0 0 1 3 3v9M8 12h5M8 15h3"/></svg></button>
+        <button type="button" data-tab="ideas" data-i18n-aria="tabIdeas" aria-label="ideas"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900V15h7v-1.100A6 6 0 0 0 12 3Z"/></svg></button>
+        <button type="button" data-tab="tasks" data-i18n-aria="tabTasks" aria-label="tasks"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.500 12 2.500 2.500 4.500-5"/></svg></button>
+        <button type="button" data-tab="settings" data-i18n-aria="settings" aria-label="settings"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
+    </nav>
+
+</div>
+
+<section class="page" id="page-ideas" hidden>
+    <h2 data-i18n="tabIdeas">Ideas</h2>
+    <button type="button" class="idea" data-i18n="chip1">Help me with my assignment</button>
+    <button type="button" class="idea" data-i18n="chip2">I want to build a project</button>
+    <button type="button" class="idea" data-i18n="chip3">Explain a topic simply</button>
+    <button type="button" class="idea" data-i18n="chip4">Write or fix my code</button>
+    <button type="button" class="idea" data-i18n="chip5">Give me project ideas</button>
+    <button type="button" class="idea" data-i18n="chip6">Write an essay or letter</button>
+    
+</section>
+
+<section class="page" id="page-tasks" hidden>
+    <h2 data-i18n="tabTasks">Tasks</h2>
+    <div class="task-add"><input id="taskInput" type="text" data-i18n-placeholder="newTask" placeholder="New task"><button type="button" id="taskAdd" data-i18n="add">Add</button></div>
+    <ul id="taskList"></ul>
+</section>
+
+
+
+
+<!-- ==================================================
+     6. FOOTER
+================================================== -->
+
+<footer class="footer">
+
+    <div class="links">
+
+        <a
+            href="https://www.facebook.com/profile.php?id=61580699256648"
+            aria-label="Facebook"
+        >
+            <i class="fa-brands fa-facebook"></i>
+        </a>
+
+
+        <a
+            href="https://wa.me/237622555097"
+            aria-label="WhatsApp"
+        >
+            <i class="fa-brands fa-whatsapp"></i>
+        </a>
+
+
+        <a
+            href="https://github.com/Fomo981"
+            aria-label="GitHub"
+        >
+            <i class="fa-brands fa-github"></i>
+        </a>
+
+    </div>
+
+
+    <p>
+        <marquee>
+            Developed by Lr Arcanon with 🖤🥀
+        </marquee>
+    </p>
+
+    <p>
+        Young Programmers Hub ©2026
+    </p>
+
+</footer>
+
+
+<!-- ==================================================
+     7. MARKDOWN LIBRARY
+================================================== -->
+
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js"></script>
+
+
+<!-- ==================================================
+     8. SERVICE WORKER REGISTRATION
+================================================== -->
+
+
+
+
+
+<!-- ==================================================
+     9. MEMORY LIMIT MODAL
+================================================== -->
+
+<div id="memoryModal" class="modal">
+
+    <div class="modal-content">
+
+        <h2 data-i18n="memoryTitle">⚠️ Conversation Full</h2>
+
+        <p data-i18n="memoryText">
+            This conversation has reached its
+            100-message limit. Please start a new
+            conversation to continue.
+        </p>
+
+        <button
+            id="close-modal"
+            data-i18n="understood"
+            type="button"
+        >
+            Understood
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- ==================================================
+     10. PIXI JAVASCRIPT
+================================================== -->
+
+<!-- ==================================================
+     SETTINGS PANEL
+================================================== -->
+
+<div
+    id="settingsModal"
+    class="modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="settings-title"
+>
+
+    <div class="modal-content settings-panel">
+
+        <div class="settings-head">
+            <h2 id="settings-title" data-i18n="settingsTitle">Settings</h2>
+
+            <button
+                id="close-settings"
+                class="settings-close"
+                type="button"
+                aria-label="Close"
+                data-i18n-aria="close"
+            >
+                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+            </button>
+        </div>
+
+
+        <!-- LANGUAGE -->
+
+        <div class="setting-row">
+            <label for="languageSelect" data-i18n="language">Language</label>
+
+            <select id="languageSelect">
+                <option value="en">English</option>
+                <option value="fr">Français</option>
+            </select>
+        </div>
+
+
+        <!-- LIGHT / DARK TOGGLE -->
+
+        <div class="setting-row">
+            <span id="themeLabel" data-i18n="darkMode">Dark mode</span>
+
+            <button
+                id="themeToggle"
+                class="switch"
+                type="button"
+                role="switch"
+                aria-checked="false"
+                aria-label="Light mode"
+                data-i18n-aria="lightMode"
+            >
+                <span class="knob">
+                    <i id="themeIcon" class="fa-solid fa-moon" aria-hidden="true"></i>
+                </span>
+            </button>
+        </div>
+
+
+        <!-- BUBBLE STYLE -->
+
+        <div class="setting-group">
+            <p class="setting-title" data-i18n="bubbleStyle">Bubble style</p>
+
+            <div class="option-row">
+                <button type="button" class="opt" data-bubble-option="glass"   data-i18n="bubbleGlass">Soft</button>
+                <button type="button" class="opt" data-bubble-option="solid"   data-i18n="bubbleSolid">Solid</button>
+                <button type="button" class="opt" data-bubble-option="square"  data-i18n="bubbleSquare">Square</button>
+                <button type="button" class="opt" data-bubble-option="minimal" data-i18n="bubbleMinimal">Minimal</button>
+            </div>
+        </div>
+
+
+        <!-- BUBBLE COLOR -->
+
+        <div class="setting-group">
+            <p class="setting-title" data-i18n="bubbleColor">Your bubble color</p>
+
+            <div class="option-row">
+                <button type="button" class="swatch" data-accent-option="blue"   aria-label="Blue"   style="background:#0273b8"></button>
+                <button type="button" class="swatch" data-accent-option="purple" aria-label="Purple" style="background:#8b5cf6"></button>
+                <button type="button" class="swatch" data-accent-option="green"  aria-label="Green"  style="background:#16a34a"></button>
+                <button type="button" class="swatch" data-accent-option="pink"   aria-label="Pink"   style="background:#ec4899"></button>
+                <button type="button" class="swatch" data-accent-option="orange" aria-label="Orange" style="background:#ea580c"></button>
+            </div>
+        </div>
+
+
+        <div class="setting-row"><label for="fontSelect">Font / Police</label>
+            <select id="fontSelect"><option value="cormorant">Cormorant Unicase</option><option value="cinzel">Cinzel</option><option value="medieval">MedievalSharp</option><option value="uncial">Uncial Antiqua</option><option value="almendra">Almendra</option><option value="fell">IM Fell English</option><option value="pirata">Pirata One</option><option value="fraktur">UnifrakturMaguntia</option></select></div>
+
+        <!-- LIVE PREVIEW (uses the real bubble classes) -->
+
+        <div class="bubble-preview" aria-hidden="true">
+            <div class="msgClazz">
+                <div class="message-text" data-i18n="previewUser">Hi Pixi!</div>
+            </div>
+
+            <div class="aiClazz">
+                <div class="message-text" data-i18n="previewAi">Hello! This is how the bubbles look.</div>
+
+        
+            </div>
+        </div>
+
+        <p class="setting-title group" data-i18n="chatSection">Chat</p>
+        <div class="setting-row"><label for="s-textSize" data-i18n="textSize">textSize</label>
+            <select id="s-textSize" data-select="textSize"><option value="small" data-i18n="small">small</option><option value="medium" data-i18n="medium">medium</option><option value="large" data-i18n="large">large</option></select></div>
+        <div class="setting-row"><span data-i18n="enterSends" id="l-enterSends">enterSends</span>
+            <button type="button" class="switch" role="switch" data-toggle="enterSends" aria-labelledby="l-enterSends"><span class="knob"></span></button></div>
+        <div class="setting-row"><span data-i18n="autoRead" id="l-autoRead">autoRead</span>
+            <button type="button" class="switch" role="switch" data-toggle="autoRead" aria-labelledby="l-autoRead"><span class="knob"></span></button></div>
+        <div class="setting-row"><label for="s-speed" data-i18n="speed">speed</label>
+            <select id="s-speed" data-select="speed"><option value="0.8" data-i18n="slow">slow</option><option value="1" data-i18n="normal">normal</option><option value="1.25" data-i18n="fast">fast</option></select></div>
+        <div class="setting-row"><span data-i18n="motion" id="l-motion">motion</span>
+            <button type="button" class="switch" role="switch" data-toggle="motion" aria-labelledby="l-motion"><span class="knob"></span></button></div>
+        <p class="setting-title group" data-i18n="data">Your data</p>
+        <button type="button" class="action" id="exportChats" data-i18n="exportChats">Export chats</button>
+        <button type="button" class="action danger" id="clearChats" data-i18n="clearChats">Delete all chats</button>
+        <p class="about" data-i18n="about">Pixi, created by Lr Arcanon</p>
+
+
+    </div>
+
+</div>
+
+
+<script src="pixi.js"></script>
+
+
+</body>
+</html>
