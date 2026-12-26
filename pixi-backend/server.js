@@ -206,8 +206,21 @@ app.post("/api/chat", async (req, res) => {
         });
     }
 });
-
-
+//transcribe route
+app.post('/api/transcribe',
+    express.raw({ type: 'audio/wav', limit: '25mb' }),
+    async (req, res) => {
+        try {
+            const result = await client.audio.transcriptions.create({
+                model: 'gpt-transcribe',
+                file: await OpenAI.toFile(req.body, 'audio.wav')
+            });
+            res.json({ text: result.text });
+        } catch (error) {
+            console.error('Transcribe error:', error);
+            res.status(500).json({ error: 'Transcription failed' });
+        }
+    });
 //ERRORS BEFORE THE ROUTE (too big, broken JSON)
 // Without this, Express answers with an HTML page, and the frontend
 // cannot read it as JSON. This keeps every answer in the same format.

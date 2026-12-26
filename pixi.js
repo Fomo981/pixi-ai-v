@@ -57,7 +57,7 @@ const TRANSLATIONS = {
         exportChats: "Export chats",
         clearChats: "Delete all chats",
         clearConfirm: "Delete all chats on this device? This cannot be undone.",
-        about: "Pixi, created by Lr Arcanon",
+        about: "Pixi AI, created by Lr Arcanon",
         moodReady: 'Ready when you are',
         moodThinking: 'Thinking it through…',
         moodListening: 'Listening…',
@@ -84,6 +84,7 @@ const TRANSLATIONS = {
 
         images: 'Images',
         videos: 'Videos',
+        removeBg: 'Remove background',
         documents: 'Documents',
         placeholder: 'Summon Pixi',
 
@@ -141,7 +142,7 @@ const TRANSLATIONS = {
         exportChats: "Exporter les discussions",
         clearChats: "Supprimer toutes les discussions",
         clearConfirm: "Supprimer toutes les discussions sur cet appareil ? Action irréversible.",
-        about: "Pixi, créé par Lr Arcanon",
+        about: "Pixi AI, créé par Lr Arcanon",
         moodReady: 'Prêt quand vous voulez',
         moodThinking: 'Je réfléchis…',
         moodListening: 'J’écoute…',
@@ -168,6 +169,7 @@ const TRANSLATIONS = {
 
         images: 'Images',
         videos: 'Vidéos',
+        removeBg: 'Supprimer l’arrière-plan',
         documents: 'Documents',
         placeholder: 'Invoquer Pixi ...',
 
@@ -518,7 +520,7 @@ function renderAttachmentPreviews() {
             const video = document.createElement('video');
 
             video.src = file.previewURL;
-            video.muted = true;
+            video.muted = false;
             video.playsInline = true;
             video.preload = 'metadata';
 
@@ -1834,7 +1836,7 @@ async function extractVideoFrames(file) {
     const url = URL.createObjectURL(file);
     const video = document.createElement('video');
 
-    video.muted = true;
+    video.muted = false;
     video.playsInline = true;
     video.preload = 'auto';
     video.src = url;
@@ -1887,6 +1889,61 @@ async function extractVideoFrames(file) {
     }
 }
 
+// Pulls the sound out of a video as a small WAV file
+// (mono, 16 kHz, first 10 minutes at most).
+async function extractAudioWav(file) {
+    const rate = 16000;
+    const context = new OfflineAudioContext(1, 1, rate);
+    // decodeAudioData reads the sound track and resamples it to 16 kHz
+    const audio = await context.decodeAudioData(await file.arrayBuffer());
+
+    const length = Math.min(audio.length, rate * 600);
+    const view = new DataView(new ArrayBuffer(44 + length * 2));
+    const write = (at, text) => [...text].forEach(
+        (c, i) => view.setUint8(at + i, c.charCodeAt(0)));
+
+    // 44-byte WAV header
+    write(0, 'RIFF');
+    view.setUint32(4, 36 + length * 2, true);
+    write(8, 'WAVEfmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);          // uncompressed
+    view.setUint16(22, 1, true);          // mono
+    view.setUint32(24, rate, true);
+    view.setUint32(28, rate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);         // 16-bit
+    write(36, 'data');
+    view.setUint32(40, length * 2, true);
+
+    // average the channels into one, then store as 16-bit numbers
+    const channels = [];
+    for (let c = 0; c < audio.numberOfChannels; c++) {
+        channels.push(audio.getChannelData(c));
+    }
+    for (let i = 0; i < length; i++) {
+        let sum = 0;
+        for (const data of channels) sum += data[i];
+        const sample = Math.max(-1, Math.min(1, sum / channels.length));
+        view.setInt16(44 + i * 2, sample * 32767, true);
+    }
+
+    return new Blob([view], { type: 'audio/wav' });
+}
+
+// Asks our backend to turn the sound into text.
+async function transcribeVideo(file) {
+    const response = await fetch('http://localhost:3000/api/transcribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'audio/wav' },
+        body: await extractAudioWav(file)
+    });
+
+    if (!response.ok) throw new Error('Transcription failed');
+
+    return (await response.json()).text.trim();
+}
+
 // Goes through the attached files and prepares what the AI needs:
 //   texts      -> [{ name, text }]  documents; saved with the message
 //                                   so follow-up questions still work
@@ -1906,13 +1963,32 @@ async function prepareAttachments(files) {
                 const { frames, duration } =
                     await extractVideoFrames(file);
 
+                // A silent video or a failed request must not lose the frames
+                let soundNote = 'Its audio could not be processed.';
+
+                try {
+                    const transcript = await transcribeVideo(file);
+
+                    if (transcript) {
+                        texts.push({
+                            name: file.name + ' (audio transcript)',
+                            text: transcript.slice(0, MAX_DOC_CHARS)
+                        });
+                        soundNote = 'A transcript of its audio is included.';
+                    } else {
+                        soundNote = 'No speech was found in its audio.';
+                    }
+                } catch (error) {
+                    console.error('Audio error:', error);
+                }
+
                 frameParts.push({
                     type: 'input_text',
                     text:
                         '[The user attached the video "' + file.name +
                         '" (' + Math.round(duration) + ' seconds). ' +
                         frames.length + ' frames sampled evenly from it ' +
-                        'follow as images, in order. Audio cannot be heard.]'
+                        'follow as images, in order. ' + soundNote + ']'
                 });
 
                 frames.forEach(dataURL => {

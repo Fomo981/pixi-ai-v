@@ -47,6 +47,8 @@
 
     <script src="theme.js"></script>
 
+    
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
 
     <style>
@@ -1795,6 +1797,23 @@ code, pre, .code-block code { font-family: ui-monospace, Menlo, Consolas, monosp
 :root[data-font="fell"] { --font: "IM Fell English", serif; }
 :root[data-font="pirata"] { --font: "Pirata One", cursive; }
 :root[data-font="fraktur"] { --font: "UnifrakturMaguntia", cursive; }
+    
+    /*-------- Bg IMG -----------*/
+body.custom-bg::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(var(--overlay, rgba(0,0,0,.5)), var(--overlay, rgba(0,0,0,.5))),
+    var(--bg) center / cover no-repeat;
+}    
+   :root[data-theme="light"] body.custom-bg {
+  --overlay: rgba(255,255,255,.6);
+}
+body.custom-bg .header-chat {
+  background: transparent;
+}
 </style>
 
 </head>
@@ -2285,10 +2304,17 @@ code, pre, .code-block code { font-family: ui-monospace, Menlo, Consolas, monosp
             </div>
         </div>
 
-
+        <!--- FONTS --->
         <div class="setting-row"><label for="fontSelect">Font / Police</label>
             <select id="fontSelect"><option value="cormorant">Cormorant Unicase</option><option value="cinzel">Cinzel</option><option value="medieval">MedievalSharp</option><option value="uncial">Uncial Antiqua</option><option value="almendra">Almendra</option><option value="fell">IM Fell English</option><option value="pirata">Pirata One</option><option value="fraktur">UnifrakturMaguntia</option></select></div>
-
+        
+        <!--- IMAGE BACKGROUND --->
+        
+ <div class="setting-row">
+  <label for="bg-input">Background image</label>
+  <input type="file" id="bg-input" accept="image/*" style="max-width:55%">
+</div>
+<button type="button" id="bg-reset" data-i18n="removeBg">Remove background</button>
         <!-- LIVE PREVIEW (uses the real bubble classes) -->
 
         <div class="bubble-preview" aria-hidden="true">
@@ -2317,7 +2343,8 @@ code, pre, .code-block code { font-family: ui-monospace, Menlo, Consolas, monosp
         <p class="setting-title group" data-i18n="data">Your data</p>
         <button type="button" class="action" id="exportChats" data-i18n="exportChats">Export chats</button>
         <button type="button" class="action danger" id="clearChats" data-i18n="clearChats">Delete all chats</button>
-        <p class="about" data-i18n="about">Pixi, created by Lr Arcanon</p>
+        <p class="about" data-i18n="about">Pixi AI, created by Lr Arcanon</p>
+<p class="about">&copy;2027 Young Programmers Hub</p>
 
 
     </div>
@@ -2326,7 +2353,7 @@ code, pre, .code-block code { font-family: ui-monospace, Menlo, Consolas, monosp
 
 
 <script src="pixi.js"></script>
-
+<script src="background.js"></script>
 
 </body>
 </html>
