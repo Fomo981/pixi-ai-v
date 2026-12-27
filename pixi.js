@@ -6,6 +6,9 @@
 // 0. SETTINGS DATA AND TRANSLATIONS
 // Defined first because every other section can call t().
 // ======================================================
+const API_URL = ['localhost', '127.0.0.1'].includes(location.hostname)
+    ? 'http://localhost:3000'
+    : 'https://YOUR-BACKEND-URL'; // from your host, no / at the end
 
 const SETTINGS_KEY = 'pixiSettings';
 
@@ -1933,7 +1936,7 @@ async function extractAudioWav(file) {
 
 // Asks our backend to turn the sound into text.
 async function transcribeVideo(file) {
-    const response = await fetch('http://localhost:3000/api/transcribe', {
+ const response = await fetch(`${API_URL}/api/transcribe`, {
         method: 'POST',
         headers: { 'Content-Type': 'audio/wav' },
         body: await extractAudioWav(file)
@@ -2107,8 +2110,7 @@ async function getAIResponse(
     }
 
     // SENDING  EVERYTHING TO BACKEND
-    const response = await fetch(
-        'http://localhost:3000/api/chat',
+    const response = await fetch(`${API_URL}/api/chat`,
         {
             method: 'POST',
             signal,

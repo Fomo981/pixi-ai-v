@@ -40,10 +40,18 @@ app.use((req, res, next) => {
 const PORT = process.env.PORT || 3000;
 
 //CONNCETING TO GPT
-const client = new OpenAI({
-    apiKey: process.env.OPENAI_API_KEY || "placeholder"
-});
+const clients = [process.env.OPENAI_API_KEY, process.env.OPENAI_API_KEY2]
+    .filter(Boolean)
+    .map(apiKey => new OpenAI({ apiKey }));
 
+async function withFallback(task, i = 0) {
+    try {
+        return await task(clients[i]);
+    } catch (error) {
+        if (![401, 429].includes(error.status) || i + 1 >= clients.length) throw error;
+        return withFallback(task, i + 1); // try the next key
+    }
+}
 const PIXI_INSTRUCTIONS = `
 You are PIXI, an independent fictional mage AI known as the Arcane Intelligence of the Sanctum of Elders.
 
@@ -175,11 +183,11 @@ app.post("/api/chat", async (req, res) => {
         }
 
         //send msg to gpt
-        const response = await client.responses.create({
-            model: process.env.OPENAI_MODEL || "gpt-6-luna",
-            instructions: buildInstructions(language),
-            input: messages
-        });
+        const response = await withFallback(client => client.responses.create({
+    model: process.env.OPENAI_MODEL || "gpt-6-luna",
+    instructions: buildInstructions(language),
+    input: messages
+}));
 
         //getting gpt response
         res.json({
@@ -211,10 +219,11 @@ app.post('/api/transcribe',
     express.raw({ type: 'audio/wav', limit: '25mb' }),
     async (req, res) => {
         try {
-            const result = await client.audio.transcriptions.create({
-                model: 'gpt-transcribe',
-                file: await OpenAI.toFile(req.body, 'audio.wav')
-            });
+            const file = await OpenAI.toFile(req.body, 'audio.wav');
+const result = await withFallback(client => client.audio.transcriptions.create({
+    model: 'gpt-transcribe',
+    file
+}));
             res.json({ text: result.text });
         } catch (error) {
             console.error('Transcribe error:', error);
