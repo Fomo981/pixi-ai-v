@@ -1,15 +1,16 @@
 //IMPORTS  TOOLS
 const express = require("express");
 require("dotenv").config();
-const OpenAI = require("openai");
+const { chat, transcribe, LLMError } = require("./llm");
 
 
 //SERVER CREATION
 const app = express();
-app.use(express.json({ limit: "50mb" }));
+app.set("trust proxy", 1); // see each visitor's IP behind the host's proxy
+app.use(express.json({ limit: "12mb" }));
 
 
-//   ALLOWED_ORIGINS=https://pixi-ai-v5.vercel.app,http://localhost:5500
+//   ALLOWED_ORIGINS=https://pixi-chat.netlify.app,http://localhost:5500
 // - not set  -> any website may call this backend (same as before)
 // - set      -> only the listed websites may call it from a browser
 const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || "")
@@ -37,21 +38,8 @@ app.use((req, res, next) => {
     next();
 });
 
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.SERVER_PORT || process.env.PORT || 3000;
 
-//CONNCETING TO GPT
-const clients = [process.env.OPENAI_API_KEY, process.env.OPENAI_API_KEY2]
-    .filter(Boolean)
-    .map(apiKey => new OpenAI({ apiKey }));
-
-async function withFallback(task, i = 0) {
-    try {
-        return await task(clients[i]);
-    } catch (error) {
-        if (![401, 429].includes(error.status) || i + 1 >= clients.length) throw error;
-        return withFallback(task, i + 1); // try the next key
-    }
-}
 const PIXI_INSTRUCTIONS = `
 You are PIXI, an independent fictional mage AI known as the Arcane Intelligence of the Sanctum of Elders.
 
@@ -161,6 +149,73 @@ function validateMessages(messages) {
 }
 
 
+// FREE TIER PROTECTION
+// Keep the last 8 messages and shorten long text, to save the daily allowance.
+function toPart(part, room) {
+    if (part?.type === "input_text" && typeof part.text === "string") {
+        return { type: "text", text: part.text.slice(0, room) };
+    }
+    if (part?.type === "input_image" && /^data:image\/(jpeg|png|webp|gif);base64,/.test(part.image_url)) {
+        return { type: "image_url", image_url: { url: part.image_url } };
+    }
+    return null;
+}
+
+function prepareMessages(messages) {
+    const recent = messages.slice(-8);
+    const out = [];
+    recent.forEach((message, i) => {
+        const newest = i === recent.length - 1;
+        const room = newest ? 24000 : 3000;
+        let content = "";
+        if (typeof message.content === "string") {
+            content = message.content.slice(0, room);
+        } else if (newest) {
+            content = message.content.slice(0, 8).map(p => toPart(p, room)).filter(Boolean);
+        }
+        if (content.length) out.push({ role: message.role, content });
+    });
+    while (out.length && out[0].role !== "user") out.shift();
+    return out;
+}
+
+// Each visitor gets `max` requests a minute; everyone together gets `daily` a day.
+// Counts live in memory, so they reset if the server restarts.
+function limiter(max, daily) {
+    const hits = new Map();
+    let day = "";
+    let used = 0;
+    return (req, res, next) => {
+        const now = Date.now();
+        const today = new Date().toISOString().slice(0, 10);
+        if (today !== day) { day = today; used = 0; }
+        if (hits.size > 5000) hits.clear();
+        const recent = (hits.get(req.ip) || []).filter(t => now - t < 60000);
+        if (recent.length >= max) {
+            return res.status(429).json({ error: "Slow down a little and try again in a minute." });
+        }
+        if (used >= daily) {
+            return res.status(429).json({ error: "Pixi has used up today's free allowance." });
+        }
+        hits.set(req.ip, [...recent, now]);
+        used++;
+        next();
+    };
+}
+
+function sendError(res, error) {
+    console.error("Pixi AI error:", error.message); // stays in the server log
+    const known = {
+        quota: [429, "Pixi has used up today's free allowance. Come back after 00:00 UTC."],
+        busy: [429, "Pixi is busy. Try again in a moment."],
+        timeout: [504, "Pixi took too long to answer."]
+    };
+    const [status, message] = (error instanceof LLMError && known[error.kind]) ||
+        [502, "Pixi could not process your message."];
+    res.status(status).json({ error: message });
+}
+
+
 //HOME PAGE ROUTE
 app.get("/", (req, res) => {
     res.json({
@@ -171,7 +226,7 @@ app.get("/", (req, res) => {
 
 
 //CHAT ROUTE
-app.post("/api/chat", async (req, res) => {
+app.post("/api/chat", limiter(8, 300), async (req, res) => {
     try {
         //receive msg from frontend
         const { messages, language } = req.body || {};
@@ -182,54 +237,42 @@ app.post("/api/chat", async (req, res) => {
             return res.status(400).json({ error: problem });
         }
 
-        //send msg to gpt
-        const response = await withFallback(client => client.responses.create({
-    model: process.env.OPENAI_MODEL || "gpt-6-luna",
-    instructions: buildInstructions(language),
-    input: messages
-}));
+        const prepared = prepareMessages(messages);
 
-        //getting gpt response
-        res.json({
-            reply: response.output_text
-        });
+        if (prepared.at(-1)?.role !== "user") {
+            return res.status(400).json({ error: "No message to answer." });
+        }
+
+        //send msg to Cloudflare
+        const reply = await chat([
+            { role: "system", content: buildInstructions(language) },
+            ...prepared
+        ]);
+
+        res.json({ reply });
 
     } catch (error) {
-        console.error("Pixi AI error:", error.message);
-
-        const status = error.status || 500;
-
-        let message = "Pixi could not process your message.";
-
-        if (status === 401) {
-            message = "Invalid API key. Check your backend configuration.";
-        } else if (status === 429) {
-            message = "API rate limit or quota exceeded.";
-        } else if (status === 400) {
-            message = "The AI request contains invalid data.";
-        }
-
-        res.status(status).json({
-            error: message
-        });
+        sendError(res, error);
     }
 });
-//transcribe route
-app.post('/api/transcribe',
-    express.raw({ type: 'audio/wav', limit: '25mb' }),
+
+
+//TRANSCRIBE ROUTE (video sound to text, about 2 minutes at most)
+app.post("/api/transcribe",
+    limiter(3, 20),
+    express.raw({ type: "audio/wav", limit: "4mb" }),
     async (req, res) => {
         try {
-            const file = await OpenAI.toFile(req.body, 'audio.wav');
-const result = await withFallback(client => client.audio.transcriptions.create({
-    model: 'gpt-transcribe',
-    file
-}));
-            res.json({ text: result.text });
+            if (!Buffer.isBuffer(req.body) || !req.body.length) {
+                return res.status(400).json({ error: "No audio received." });
+            }
+            res.json({ text: await transcribe(req.body) });
         } catch (error) {
-            console.error('Transcribe error:', error);
-            res.status(500).json({ error: 'Transcription failed' });
+            sendError(res, error);
         }
     });
+
+
 //ERRORS BEFORE THE ROUTE (too big, broken JSON)
 // Without this, Express answers with an HTML page, and the frontend
 // cannot read it as JSON. This keeps every answer in the same format.

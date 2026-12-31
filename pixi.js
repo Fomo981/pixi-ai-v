@@ -6,9 +6,7 @@
 // 0. SETTINGS DATA AND TRANSLATIONS
 // Defined first because every other section can call t().
 // ======================================================
-const API_URL = ['localhost', '127.0.0.1'].includes(location.hostname)
-    ? 'http://localhost:3000'
-    : 'https://YOUR-BACKEND-URL'; // from your host, no / at the end
+const API_URL = 'https://3pgy5p8ne3.apps.bot-hosting.cloud';
 
 const SETTINGS_KEY = 'pixiSettings';
 
@@ -1333,12 +1331,25 @@ async function editMessage(message) {
 async function copyText(text, button) {
     try {
         await navigator.clipboard.writeText(text);
-        button.classList.add('done');
-        button.title = t('copied');
-        setTimeout(() => button.classList.remove('done'), 1200);
     } catch (error) {
-        console.error('Copy failed:', error);
+        // navigator.clipboard is missing on http:// and file://, and some in-app browsers block it
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.setAttribute('readonly', '');
+        area.style.cssText = 'position:fixed;opacity:0';
+        document.body.appendChild(area);
+        area.select();
+        const ok = document.execCommand('copy');
+        area.remove();
+        if (!ok) {
+            console.error('Copy failed:', error);
+            return false;
+        }
     }
+    button.classList.add('done');
+    button.title = t('copied');
+    setTimeout(() => button.classList.remove('done'), 1200);
+    return true;
 }
 
 const ACTION_ICONS = {
@@ -1398,7 +1409,7 @@ function enhanceCode(root) {
         button.type = 'button';
         button.textContent = t('copy');
         button.addEventListener('click', async () => {
-            await copyText(code.textContent, button);
+            if (!await copyText(code.textContent, button)) return;
             button.textContent = t('copied');
             setTimeout(() => { button.textContent = t('copy'); }, 1200);
         });
